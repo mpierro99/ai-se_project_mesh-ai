@@ -61,6 +61,10 @@ async function request<T>(
     throw new Error(body?.error?.message || "Request failed");
   }
 
+  if (res.status === 204) {
+    return { success: true, data: null, error: null };
+  }
+
   return res.json();
 }
 
@@ -100,6 +104,10 @@ export const uploadDocument = async (
   }
 
   return res.json();
+};
+
+export const deleteDocument = (id: string) => {
+  return request<null>(`${BASE_URL}/documents/${id}`, { method: "DELETE" });
 };
 
 export const getChats = async () => {

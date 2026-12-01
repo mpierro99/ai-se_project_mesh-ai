@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import "./KnowledgeBase.css";
 import UploadArea from "../../components/UploadArea/UploadArea";
-import { getDocuments, uploadDocument } from "../../utils/api";
+import { deleteDocument, getDocuments, uploadDocument } from "../../utils/api";
 import type { KnowledgeDoc } from "../../utils/api";
 import deleteIcon from "../../assets/delete-icon.svg";
 
@@ -42,6 +42,16 @@ export default function KnowledgeBase() {
     }
   };
 
+  const handleDelete = async (id: string) => {
+    setError(null);
+    try {
+      await deleteDocument(id);
+      setDocuments((prev) => prev.filter((doc) => doc._id !== id));
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Failed to delete document.");
+    }
+  };
+
   return (
     <div className="knowledge-base">
       <h1 className="knowledge-base__title">Manage Your Knowledge Base</h1>
@@ -69,8 +79,10 @@ export default function KnowledgeBase() {
               <li key={doc._id} className="knowledge-base__item">
                  <span>{doc.title}</span>
                 <button
+                  type="button"
                   className="knowledge-base__delete-btn"
                   aria-label={`Delete ${doc.fileName}`}
+                  onClick={() => handleDelete(doc._id)}
                 >
                   <img src={deleteIcon} alt="" />
                 </button>
