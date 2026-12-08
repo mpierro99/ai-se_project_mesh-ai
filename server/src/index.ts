@@ -3,14 +3,15 @@ dotenv.config();
 
 import express from 'express';
 import router from './routes/index.js';
-import { logger } from './middleware/logger.js';
+import { requestLogger } from './middleware/logger.js';
+import { logger } from './utils/logger.js';
 import { notFoundHandler, errorHandler } from './middleware/error.js';
 import mongoose from 'mongoose';
 
 const app = express();
 
 app.use(express.json());
-app.use(logger);
+app.use(requestLogger);
 
 app.get('/health', (req, res): void => {
   res.status(200).json({
@@ -30,9 +31,9 @@ const PORT = process.env.PORT || 3000;
 mongoose
   .connect(process.env.MONGO_URI!)
   .then(() => {
-    console.log('MongoDB connected');
-    app.listen(PORT, () => console.log(`Server running on port ${PORT}`));
+    logger.info('MongoDB connected');
+    app.listen(PORT, () => logger.info(`Server running on port ${PORT}`));
   })
   .catch((err) => {
-    console.error('Connection error', err);
+    logger.error('Connection error', { error: err.message, stack: err.stack });
   });
