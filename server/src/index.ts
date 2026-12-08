@@ -10,8 +10,6 @@ import mongoose from 'mongoose';
 
 const app = express();
 
-const unused = "this will fail lint";
-
 app.set('trust proxy', 1);
 
 app.use(express.json());
