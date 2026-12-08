@@ -6,6 +6,7 @@ import Document from '../models/document.js';
 import Chunk from '../models/chunk.js';
 import { chunkText } from '../utils/chunk.js';
 import { createEmbedding } from '../utils/embeddings.js';
+import { getCacheValue, setCacheValue, deleteCacheValue } from '../utils/cache.js';
 
 export const createDocument = async (req: Request, res: Response): Promise<void> => {
   if (!req.file) {
@@ -42,13 +43,26 @@ export const createDocument = async (req: Request, res: Response): Promise<void>
     })
   );
 
+  deleteCacheValue(`documents-list:${req.user!.userId}`);
+
   res.status(201).json({ success: true, data: document, error: null });
 };
 
 export const getDocuments = async (req: Request, res: Response): Promise<void> => {
+  const cacheKey = `documents-list:${req.user!.userId}`;
+  const cached = getCacheValue(cacheKey);
+
+  if (cached) {
+    res.status(200).json(cached);
+    return;
+  }
+
   const documents = await Document.find({ userId: req.user!.userId });
 
-  res.status(200).json({ success: true, data: documents, error: null });
+  const responseData = { success: true, data: documents, error: null };
+  setCacheValue(cacheKey, responseData, 30 * 1000);
+
+  res.status(200).json(responseData);
 };
 
 export const getDocumentById = async (req: Request, res: Response): Promise<void> => {
@@ -101,6 +115,8 @@ export const deleteDocument = async (req: Request, res: Response): Promise<void>
   }
 
   await Chunk.deleteMany({ documentId: document._id });
+
+  deleteCacheValue(`documents-list:${userId}`);
 
   res.status(204).send();
 };
