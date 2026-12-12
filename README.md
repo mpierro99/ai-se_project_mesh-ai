@@ -4,6 +4,8 @@ A full-stack AI assistant app. Users upload PDF documents to a personal knowledg
 
 **Live:** https://mytodoapp.allisons.org
 
+**Project pitch video:** https://www.loom.com/share/a7eca29181854d4ca26c16d2b6c39068
+
 ## Tech stack
 
 - React
